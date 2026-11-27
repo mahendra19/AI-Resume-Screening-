@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ResumeAI — Resume Screening & Job Recommendation</title>
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="page">
+    <div class="shell">
+
+      <div class="notice">
+        🟢 Connected to the real dataset (9,500+ job postings) and a live Sentence-BERT model —
+        every score and job match below is computed for real, not simulated.
+      </div>
+
+      <!-- HERO -->
+      <section id="stage-hero" class="stage">
+        <div class="hero">
+          <h1 class="brand">AI AGENT FOR RESUME SCREENING AND JOB RECOMMENDATION Using Resume Parsing </h1>
+          <p class="tagline">Paste your resume and get an instant score plus AI-matched job recommendations.</p>
+          <button id="btn-get-started" class="btn btn-primary btn-lg">ANALYZE RESUME</button>
+        </div>
+      </section>
+
+      <!-- INPUT -->
+      <section id="stage-input" class="stage hidden">
+        <h2 class="section-title">Add your resume</h2>
+
+        <div class="mode-toggle">
+          <button class="mode-btn active" data-mode="paste">✍️ Paste text</button>
+          <button class="mode-btn" data-mode="upload">📄 Upload PDF</button>
+        </div>
+
+        <div id="mode-paste" class="mode-panel">
+          <textarea id="resume-textarea" rows="10" placeholder="Paste your resume text here..."></textarea>
+          <div class="sample-row">
+            <select id="sample-select"></select>
+            <button id="btn-load-sample" class="btn btn-ghost">Load sample into box</button>
+          </div>
+        </div>
+
+        <div id="mode-upload" class="mode-panel hidden">
+          <label for="file-input" class="dropzone">
+            <span id="dropzone-label">📎 Click to choose a PDF resume</span>
+            <input id="file-input" type="file" accept=".pdf" hidden />
+          </label>
+        </div>
+
+        <div class="options-row">
+          <div class="field">
+            <label for="location-input">Preferred location (optional)</label>
+            <input id="location-input" type="text" placeholder="e.g. Bangalore, Remote, New York" />
+          </div>
+          <div class="field">
+            <label for="topk-input">Number of job matches</label>
+            <input id="topk-input" type="number" min="3" max="15" value="8" />
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button id="btn-analyze" class="btn btn-primary">🚀 Analyze resume</button>
+          <button id="btn-use-sample-quick" class="btn btn-ghost">Use sample resume</button>
+        </div>
+
+        <div id="error-box" class="error-box hidden"></div>
+      </section>
+
+      <!-- LOADING -->
+      <section id="stage-loading" class="stage hidden">
+        <div class="loading">
+          <div class="spinner"></div>
+          <p id="loading-text">Analyzing resume…</p>
+        </div>
+      </section>
+
+      <!-- RESULTS -->
+      <section id="stage-results" class="stage hidden">
+        <div class="score-panel card">
+          <div id="ring-overall" class="ring-slot"></div>
+          <div class="bars">
+            <div id="bar-skills"></div>
+            <div id="bar-experience"></div>
+            <div id="bar-education"></div>
+          </div>
+        </div>
+
+        <p id="summary-text" class="summary-text"></p>
+
+        <div class="block">
+          <div class="block-title">Detected skills</div>
+          <div id="skills-pills" class="pills"></div>
+        </div>
+
+        <div class="block">
+          <div class="block-title">Suggestions</div>
+          <ul id="suggestions-list" class="suggestions"></ul>
+        </div>
+
+        <div class="block-title big">Job matches</div>
+        <div id="job-grid" class="job-grid"></div>
+
+        <div class="actions-row center">
+          <button id="btn-reset" class="btn btn-ghost">Analyze another resume</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="/script.js"></script>
+</body>
+</html>

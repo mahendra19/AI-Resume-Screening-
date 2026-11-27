@@ -1,0 +1,41 @@
+# Python virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Cache folder (auto-rebuilt on first run)
+cache/
+
+# SQLite database (contains user data — exclude from public repo)
+resumeai.db
+
+# Server output logs
+server_out.txt
+server_err.txt
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Jupyter
+*.ipynb_checkpoints/
+
+# Environment variables
+.env
+*.env
+
+# Fine-tuned model (large — add to repo only if you want)
+models/
+
+# Temp files
+*.tmp
+*.log

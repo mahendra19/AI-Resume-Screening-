@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block title %}Analyze Resume{% endblock %}
+{% block meta_description %}Upload or paste your resume and get an instant AI-powered score plus matched job recommendations from thousands of real postings.{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="shell">
+
+    <div class="notice">
+      🟢 Connected to the real dataset (9,500+ job postings) and a live Sentence-BERT model —
+      every score and job match is computed for real, not simulated.
+    </div>
+
+    <!-- HERO -->
+    <section id="stage-hero" class="stage">
+      <div class="hero">
+        <canvas id="hero-canvas"></canvas>
+        <div class="hero-orb"></div>
+
+        <div class="hero-badge">
+          <span class="hero-badge-dot"></span>
+          AI-Powered · Real Dataset · Instant Results
+        </div>
+        <h1 class="brand">
+          AI Resume Screening<br/>
+          <span class="brand-accent">&amp; Job Matching</span>
+        </h1>
+        <p class="tagline" id="hero-tagline"></p>
+        <div class="hero-actions">
+          <button id="btn-get-started" class="btn btn-primary btn-lg">
+            <span>Analyze My Resume</span>
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+          <button id="btn-hero-sample" class="btn btn-ghost btn-lg">⚡ Try a Sample Resume</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><span class="stat-num" data-count="9500" data-suffix="+">0</span><span class="stat-label">Job postings</span></div>
+          <div class="hero-stat"><span class="stat-num">SBERT</span><span class="stat-label">Semantic AI</span></div>
+          <div class="hero-stat"><span class="stat-num" data-count="2624">0</span><span class="stat-label">Skills detected</span></div>
+          <div class="hero-stat"><span class="stat-num" data-count="5">0</span><span class="stat-label">Job boards</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INPUT -->
+    <section id="stage-input" class="stage hidden">
+      <h2 class="section-title">Add your resume</h2>
+
+      <div class="mode-toggle" role="tablist">
+        <button class="mode-btn active" data-mode="paste" role="tab" aria-selected="true">✍️ Paste text</button>
+        <button class="mode-btn" data-mode="upload" role="tab" aria-selected="false">📄 Upload PDF</button>
+        <button class="mode-btn" data-mode="sample" role="tab" aria-selected="false">⚡ Sample resume</button>
+      </div>
+
+      <div id="mode-paste" class="mode-panel">
+        <textarea id="resume-textarea" rows="12" placeholder="Paste your resume text here…" aria-label="Resume text"></textarea>
+      </div>
+
+      <div id="mode-upload" class="mode-panel hidden">
+        <label for="file-input" class="dropzone" id="dropzone">
+          <div class="dropzone-inner">
+            <div class="dropzone-icon">📎</div>
+            <div id="dropzone-label">Click to choose a PDF resume</div>
+            <div class="dropzone-hint">or drag and drop</div>
+          </div>
+          <input id="file-input" type="file" accept=".pdf" hidden aria-label="Upload PDF resume" />
+        </label>
+      </div>
+
+      <div id="mode-sample" class="mode-panel hidden">
+        <div class="sample-grid" id="sample-grid">
+          <!-- filled by JS -->
+        </div>
+      </div>
+
+      <div class="options-row">
+        <div class="field">
+          <label for="location-input">Preferred location <span class="field-hint">(optional)</span></label>
+          <input id="location-input" type="text" placeholder="e.g. Bangalore, Remote, New York" />
+        </div>
+        <div class="field">
+          <label for="topk-input">Number of job matches</label>
+          <input id="topk-input" type="number" min="3" max="15" value="8" />
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button id="btn-analyze" class="btn btn-primary">
+          <span>🚀 Analyze Resume</span>
+        </button>
+        <button id="btn-back-hero" class="btn btn-ghost">← Back</button>
+      </div>
+
+      <div id="error-box" class="error-box hidden" role="alert"></div>
+    </section>
+
+    <!-- LOADING -->
+    <section id="stage-loading" class="stage hidden" aria-live="polite">
+      <div class="loading">
+        <div class="loading-rings">
+          <div class="loading-ring-a"></div>
+          <div class="loading-ring-b"></div>
+          <div class="loading-ring-c"></div>
+        </div>
+        <h2 class="loading-title">Analyzing your resume</h2>
+        <p id="loading-text" class="loading-sub">Running semantic matching against 9,500+ job postings…</p>
+        <div class="loading-steps">
+          <div class="loading-step active" id="lstep-1">📝 Parsing skills &amp; experience</div>
+          <div class="loading-step" id="lstep-2">🧠 Computing embeddings</div>
+          <div class="loading-step" id="lstep-3">🔍 Ranking job matches</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section id="stage-results" class="stage hidden">
+
+      <!-- Score panel -->
+      <div class="score-panel card" id="score-panel">
+        <div class="score-ring-wrap">
+          <div id="ring-overall" class="ring-slot"></div>
+          <div class="score-ring-label">Resume Score</div>
+        </div>
+        <div class="bars" id="bars-panel">
+          <div id="bar-skills"></div>
+          <div id="bar-experience"></div>
+          <div id="bar-education"></div>
+        </div>
+      </div>
+
+      <p id="summary-text" class="summary-text"></p>
+
+      <div class="block">
+        <div class="block-title">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+          Detected Skills
+        </div>
+        <div id="skills-pills" class="pills"></div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Improvement Suggestions
+        </div>
+        <ul id="suggestions-list" class="suggestions"></ul>
+      </div>
+
+      <div class="results-section-header">
+        <div class="block-title big">
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          Job Matches
+        </div>
+        <span id="matches-count" class="matches-count"></span>
+      </div>
+      <div id="job-grid" class="job-grid"></div>
+
+      <!-- ── Model Accuracy Panel ─────────────────────────────────── -->
+      <div class="block accuracy-block" id="accuracy-block">
+        <div class="block-title big accuracy-title-row">
+          <div style="display:flex;align-items:center;gap:.5rem;">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            Model Accuracy
+            <span class="accuracy-badge" id="accuracy-badge">Hold-out evaluation</span>
+          </div>
+          <button id="btn-show-accuracy" class="btn btn-ghost btn-sm">Show Metrics</button>
+        </div>
+
+        <div id="accuracy-panel" class="accuracy-panel hidden">
+          <div id="accuracy-loading" class="accuracy-loading">
+            <div class="acc-spinner"></div>
+            <span>Running hold-out evaluation on 300 resume/job pairs…</span>
+          </div>
+          <div id="accuracy-results" class="accuracy-results hidden">
+            <div class="acc-meta" id="acc-meta"></div>
+            <div class="acc-grid" id="acc-grid"></div>
+            <p class="acc-footnote">
+              ⓘ  Evaluated on a random hold-out subset using <em>same-row pairing</em> as
+              weak-supervision ground truth. Metrics: Precision@K, Recall@K, Hit-Rate@K, MRR, NDCG@K.
+            </p>
+          </div>
+          <div id="accuracy-error" class="accuracy-error hidden"></div>
+        </div>
+      </div>
+
+      <div class="actions-row center">
+        <button id="btn-reset" class="btn btn-primary">Analyze Another Resume</button>
+      </div>
+
+    </section>
+
+  </div><!-- /.shell -->
+</div><!-- /.page -->
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/script.js"></script>
+<script>
+// ── Accuracy panel ────────────────────────────────────────────────────────
+(function () {
+  let loaded = false;
+
+  document.getElementById('btn-show-accuracy').addEventListener('click', function () {
+    const panel = document.getElementById('accuracy-panel');
+    const btn   = this;
+    if (panel.classList.contains('hidden')) {
+      panel.classList.remove('hidden');
+      btn.textContent = 'Hide Metrics';
+      if (!loaded) { loaded = true; loadAccuracy(); }
+    } else {
+      panel.classList.add('hidden');
+      btn.textContent = 'Show Metrics';
+    }
+  });
+
+  function loadAccuracy() {
+    fetch('/api/accuracy')
+      .then(r => r.json())
+      .then(data => {
+        document.getElementById('accuracy-loading').classList.add('hidden');
+        const res = document.getElementById('accuracy-results');
+        res.classList.remove('hidden');
+
+        document.getElementById('acc-meta').innerHTML =
+          `Evaluated on <strong>${data.n_evaluated}</strong> resume/job pairs &nbsp;·&nbsp; K = <strong>${data.k}</strong> &nbsp;·&nbsp; Took <strong>${data.duration_seconds}s</strong>`;
+
+        const metrics = [
+          { label: 'Hit Rate@' + data.k, value: data.hit_rate_at_k, suffix: '%', desc: '% of queries with correct job in top-K', color: '#34d399' },
+          { label: 'Precision@' + data.k, value: data.precision_at_k, suffix: '%', desc: 'True positives / K', color: '#60a5fa' },
+          { label: 'Recall@' + data.k,    value: data.recall_at_k,    suffix: '%', desc: 'Correct items retrieved', color: '#a78bfa' },
+          { label: 'MRR',                  value: data.mrr,            suffix: '%', desc: 'Mean Reciprocal Rank (×100)', color: '#fbbf24' },
+          { label: 'NDCG@' + data.k,       value: data.ndcg_at_k,      suffix: '%', desc: 'Norm. Discounted Cumulative Gain', color: '#fb7185' },
+        ];
+
+        const grid = document.getElementById('acc-grid');
+        grid.innerHTML = metrics.map(m => `
+          <div class="acc-card">
+            <div class="acc-card-value" style="color:${m.color}">${m.value}${m.suffix}</div>
+            <div class="acc-card-label">${m.label}</div>
+            <div class="acc-card-desc">${m.desc}</div>
+            <div class="acc-bar-wrap"><div class="acc-bar" style="width:${Math.min(m.value,100)}%;background:${m.color}"></div></div>
+          </div>`).join('');
+      })
+      .catch(err => {
+        document.getElementById('accuracy-loading').classList.add('hidden');
+        const errEl = document.getElementById('accuracy-error');
+        errEl.classList.remove('hidden');
+        errEl.textContent = 'Failed to load accuracy metrics: ' + err;
+      });
+  }
+})();
+</script>
+{% endblock %}

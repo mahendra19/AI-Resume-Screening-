@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}ResumeAI{% endblock %} — AI Resume Screening & Job Recommendation</title>
+  <meta name="description" content="{% block meta_description %}ResumeAI uses Sentence-BERT to screen your resume, score your skills, and recommend the best-fit real job postings from thousands of listings.{% endblock %}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  {% if current_user.is_authenticated %}
+  <nav class="navbar" id="main-navbar">
+    <div class="nav-inner">
+      <a href="/analyze" class="nav-brand">
+        <span class="nav-brand-icon">✦</span>
+        ResumeAI
+      </a>
+      <div class="nav-links" id="main-nav-links">
+        <a href="/analyze" class="nav-link {% if request.path == '/analyze' %}active{% endif %}" id="nav-analyze">Analyze</a>
+        <a href="/dashboard" class="nav-link {% if request.path == '/dashboard' %}active{% endif %}" id="nav-dashboard">Dashboard</a>
+        <a href="/logout" class="nav-link nav-logout">Logout</a>
+      </div>
+      <div class="nav-right">
+        <div class="nav-model-badge" id="nav-model-badge" style="display:none">
+          <span class="nav-model-dot"></span>
+          <span id="nav-model-name">Loading…</span>
+        </div>
+        <span class="nav-user">{{ current_user.username }}</span>
+      </div>
+    </div>
+  </nav>
+  {% endif %}
+
+  <main class="main-content {% if current_user.is_authenticated %}has-navbar{% endif %}">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block scripts %}{% endblock %}
+
+  {% if current_user.is_authenticated %}
+  <script>
+    // Load model info into the navbar badge on every page
+    fetch("/api/model_info")
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var badge = document.getElementById("nav-model-badge");
+        var name  = document.getElementById("nav-model-name");
+        if (badge && name) {
+          name.textContent = d.isFinetuned ? "Fine-tuned Model" : d.modelName;
+          badge.style.display = "flex";
+        }
+      }).catch(function(){});
+  </script>
+  {% endif %}
+</body>
+</html>

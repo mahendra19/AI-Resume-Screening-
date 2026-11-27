@@ -1,0 +1,9 @@
+flask
+flask-login
+flask-sqlalchemy
+werkzeug
+pandas
+numpy
+torch
+sentence-transformers
+pypdf

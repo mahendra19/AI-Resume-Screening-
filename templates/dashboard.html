@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block meta_description %}View your resume analysis history, past scores, and top job matches in one place.{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="shell">
+
+    <div class="dash-header">
+      <div>
+        <h1 class="dash-title">Your Analysis History</h1>
+        <p class="dash-sub">Click any card to reopen the full results — no re-processing needed.</p>
+      </div>
+      <a href="/analyze" class="btn btn-primary">+ New Analysis</a>
+    </div>
+
+    <!-- Empty state -->
+    <div id="dash-empty" class="dash-empty hidden">
+      <div class="dash-empty-icon">📄</div>
+      <h2 class="dash-empty-title">No analyses yet</h2>
+      <p class="dash-empty-sub">Analyze your first resume to see results here.</p>
+      <a href="/analyze" class="btn btn-primary">Analyze a Resume</a>
+    </div>
+
+    <!-- Loading skeleton -->
+    <div id="dash-loading" class="dash-skeleton-grid">
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </div>
+
+    <!-- History grid -->
+    <div id="dash-grid" class="dash-grid hidden"></div>
+
+    <!-- ─── Expanded result overlay ─── -->
+    <div id="result-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Analysis results">
+      <div class="overlay-backdrop" id="overlay-backdrop"></div>
+      <div class="overlay-panel">
+        <div class="overlay-header">
+          <h2 class="overlay-title">Resume Analysis</h2>
+          <button class="overlay-close" id="overlay-close" aria-label="Close">✕</button>
+        </div>
+        <div class="overlay-body" id="overlay-body">
+          <!-- dynamically rendered results here -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/script.js"></script>
+<script src="/static/dashboard.js"></script>
+{% endblock %}
